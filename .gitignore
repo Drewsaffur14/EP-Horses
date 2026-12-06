@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+Environment.props
+unity/Library/
+unity/Temp/
+unity/Logs/
+unity/UserSettings/
+unity/obj/
+unity/Build/
