@@ -64,23 +64,46 @@ namespace EngagedProductions.Horses
 
         private void Start() => ApplyCoat();
 
-        private void ApplyCoat()
+        private Material _coatMat, _maneMat;
+
+        /// <summary>Same default coat on every client: from the horse's network id.</summary>
+        internal static int DefaultCoat(ZDO zdo) => zdo == null ? 0 : Mathf.Abs(zdo.m_uid.GetHashCode()) % Coats.Length;
+
+        /// <summary>Colors this horse from its saved coat (EPH_Coat), set the first time the horse is seen.</summary>
+        internal void ApplyCoat()
         {
             if (BaseCoat == null) return;
-            int seed = GetInstanceID();
+            int index = Mathf.Abs(GetInstanceID()) % Coats.Length;
             ZNetView nview = GetComponent<ZNetView>();
-            if (nview != null && nview.IsValid()) seed = nview.GetZDO().m_uid.GetHashCode();
-            Coat coat = Coats[Mathf.Abs(seed) % Coats.Length];
-
-            Material body = new Material(BaseCoat), mane = new Material(BaseMane);
-            Tint(body, coat.Body);
-            Tint(mane, coat.Mane);
-            foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+            if (nview != null && nview.IsValid())
             {
-                if (r.sharedMaterial == BaseCoat) r.sharedMaterial = body;
-                else if (r.sharedMaterial == BaseMane) r.sharedMaterial = mane;
+                ZDO zdo = nview.GetZDO();
+                index = zdo.GetInt(Stables.Stable.KeyCoat, -1);
+                if (index < 0)
+                {
+                    index = DefaultCoat(zdo);
+                    if (nview.IsOwner()) zdo.Set(Stables.Stable.KeyCoat, index);
+                }
             }
+            Coat coat = Coats[Mathf.Clamp(index, 0, Coats.Length - 1)];
+
+            if (_coatMat == null)
+            {
+                _coatMat = new Material(BaseCoat);
+                _maneMat = new Material(BaseMane);
+                foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r.sharedMaterial == BaseCoat) r.sharedMaterial = _coatMat;
+                    else if (r.sharedMaterial == BaseMane) r.sharedMaterial = _maneMat;
+                }
+            }
+            Tint(_coatMat, coat.Body);
+            Tint(_maneMat, coat.Mane);
+            _appliedCoat = index;
         }
+
+        private int _appliedCoat = -1;
+        private float _nextCoatCheck;
 
         /// <summary>Solid color that works whether the shader reads _Color, _MainTex, or both.</summary>
         internal static void Tint(Material m, Color c)
@@ -96,6 +119,14 @@ namespace EngagedProductions.Horses
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+
+            if (Time.time > _nextCoatCheck)
+            {
+                _nextCoatCheck = Time.time + 3f;
+                ZNetView nv = GetComponent<ZNetView>();
+                if (nv != null && nv.IsValid() && nv.GetZDO().GetInt(Stables.Stable.KeyCoat, -1) is int c && c >= 0 && c != _appliedCoat)
+                    ApplyCoat();
+            }
 
             Vector3 delta = transform.position - _lastPos;
             _lastPos = transform.position;

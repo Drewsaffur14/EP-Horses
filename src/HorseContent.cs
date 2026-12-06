@@ -35,6 +35,7 @@ namespace EngagedProductions.Horses
                 CreateHorse(saddle);
                 CreatePullable(CartPiece, wagon: false);
                 CreatePullable(WagonPiece, wagon: true);
+                Stables.StablePiece.Register();
             }
             catch (Exception e)
             {

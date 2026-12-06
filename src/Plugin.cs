@@ -18,12 +18,13 @@ namespace EngagedProductions.Horses
     {
         public const string PluginGuid = "com.engagedproductions.ephorses";
         public const string PluginName = "EPHorses";
-        public const string PluginVersion = "0.1.0";
+        public const string PluginVersion = "0.2.0";
 
         internal static ConfigEntry<float> TamingMinutes;
         internal static ConfigEntry<float> HorseHealth;
         internal static ConfigEntry<float> WalkSpeed, TrotSpeed, GallopSpeed;
         internal static ConfigEntry<int> MaxWildPerArea;
+        internal static ConfigEntry<int> CourierCost;
 
         private Harmony _harmony;
 
@@ -41,11 +42,16 @@ namespace EngagedProductions.Horses
             MaxWildPerArea = Config.Bind("Spawning", "MaxWildPerArea", 3,
                 new ConfigDescription("Most wild horses around a player at once.", new AcceptableValueRange<int>(0, 10), adminOnly));
 
+            CourierCost = Config.Bind("Stables", "CourierCost", 25,
+                new ConfigDescription("Coins for one courier ride between two of your stables.", new AcceptableValueRange<int>(0, 1000), adminOnly));
+
             PrefabManager.OnVanillaPrefabsAvailable += HorseContent.Create;
+            gameObject.AddComponent<Ui.StableMenu>();
 
             _harmony = new Harmony(PluginGuid);
             try { _harmony.PatchAll(); }
             catch (System.Exception e) { Logger.LogError($"EP Horses: a patch failed (Valheim update?): {e.Message}"); }
+            Ui.MenuInput.Apply(_harmony);
 
             Logger.LogInfo($"{PluginName} {PluginVersion} loaded.");
         }

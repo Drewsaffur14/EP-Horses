@@ -129,7 +129,12 @@ namespace EngagedProductions.Horses
             }
 
             GameObject horse = ZNetScene.instance != null ? ZNetScene.instance.FindInstance(id) : null;
-            if (horse == null) { if (Joint != null) DetachNow(); return; }
+            if (horse == null)
+            {
+                if (Joint != null) DetachNow();
+                if (ZDOMan.instance != null && ZDOMan.instance.GetZDO(id) == null) HorseId = ZDOID.None; // horse stabled or dead
+                return;
+            }
 
             // Whoever controls the horse (usually its rider) must also simulate the cart.
             long horseOwner = horse.GetComponent<ZNetView>().GetZDO().GetOwner();

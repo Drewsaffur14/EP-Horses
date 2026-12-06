@@ -9,3 +9,8 @@ Horses for Valheim. The horse is modelled and animated in code, so the mod is a 
 - **Horse Wagon** (Hammer → Misc): 4 passenger seats plus a little storage.
 
 Every player needs the mod to join a server that runs it. Install with the EP Launcher.
+
+## Stables (0.2.0)
+- **Stable** (Hammer → Misc): Wood ×30, Fine Wood ×10, Leather Scraps ×4.
+- Press E on it: **Claim** and **Stable** tamed horses nearby (up to 6), **Rename** and **Call out** stabled horses at any of your stables (they come back healed).
+- **Courier**: ride between stables you built for 25 Coins. Ore and metal can't travel, same as portals.
