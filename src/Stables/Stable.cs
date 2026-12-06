@@ -160,7 +160,7 @@ namespace EngagedProductions.Horses.Stables
         public string Courier(Player p, KnownStable target)
         {
             int cost = Plugin.CourierCost.Value;
-            if (!p.IsTeleportable())
+            if (!p.IsTeleportable(false))
                 return "Ore and metal can't travel by courier. Leave them behind or haul them by cart.";
             if ((target.Pos - transform.position).magnitude < 20f) return "You're already there.";
             if (Coins.Count(p) < cost) return $"The courier costs {cost} Coins.";
